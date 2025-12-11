@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+
+class ConverterPage extends StatefulWidget {
+  const ConverterPage({super.key});
+
+  @override
+  State<ConverterPage> createState() => _ConverterPageState();
+}
+
+class _ConverterPageState extends State<ConverterPage> {
+  TextEditingController valueController = TextEditingController();
+  String selectedUnit = "Meter";
+  String result = "";
+  String? errorMsg;
+
+  String convertValue(double value, String type) {
+    if (type == "Meter") {
+      return "Centimeter: ${value * 100}\nKilometer: ${value / 1000}";
+    }
+    if (type == "Centimeter") {
+      return "Meter: ${value / 100}\nKilometer: ${value / 100000}";
+    }
+    if (type == "Kilometer") {
+      return "Meter: ${value * 1000}\nCentimeter: ${value * 100000}";
+    }
+    return "Invalid Unit";
+  }
+  // ----------------------------------------
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Smart Unit Converter"),
+        backgroundColor: Colors.teal,
+        foregroundColor: Colors.white,
+      ),
+
+      body: Center(
+        child: SizedBox(
+          width: 330,
+          child: Card(
+            color: Colors.teal.shade50,
+            elevation: 4,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  
+                  TextFormField(
+                    controller: valueController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: "Enter value",
+                      errorText: errorMsg,
+                      prefixIcon: const Icon(Icons.numbers),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  DropdownButtonFormField(
+                    value: selectedUnit,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: "Meter", child: Text("Meter")),
+                      DropdownMenuItem(value: "Centimeter", child: Text("Centimeter")),
+                      DropdownMenuItem(value: "Kilometer", child: Text("Kilometer")),
+                    ],
+                    onChanged: (value) {
+                      setState(() => selectedUnit = value!);
+                    },
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  ElevatedButton(
+                    onPressed: () {
+                      if (valueController.text.isEmpty) {
+                        setState(() => errorMsg = "Field cannot be empty!");
+                        return;
+                      }
+
+                      double input = double.parse(valueController.text);
+
+                      setState(() {
+                        errorMsg = null;
+                        result = convertValue(input, selectedUnit);
+                      });
+                    },
+                    child: const Text("Convert"),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  Text(
+                    result,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  )
+
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
